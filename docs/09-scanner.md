@@ -148,7 +148,7 @@ It reads hostile code, so it is a target too.
 
 ## Use it in GitHub
 
-`.github/workflows/ci.yml` tests this project itself on every push. The workflow for scanning your own projects is on the **Command line and CI** page. `action.yml` and `.pre-commit-hooks.yaml` are in this folder. The action's script was tested on this computer, but neither file has run on GitHub yet, because this project is not published.
+`.github/workflows/ci.yml` tests this project itself on every push. The workflow for scanning your own projects is on the **Command line and CI** page. `action.yml` and `.pre-commit-hooks.yaml` are in this folder. The project's own tests have passed on GitHub. The scan action's script was tested on a local computer, but the action has not run in a pull request yet.
 
 ## Scanner and gateway together
 
