@@ -1,0 +1,14 @@
+@font-face{font-family:Archivo;src:url(../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--wall:#dfe3df;--ink:#101413;--dim:#4c5752;--line:#b3bbb5;--iron:#101413;--ironink:#eef2ee;--irondim:#a9b4ae;--paper:#fff;--brass:#e6b04e;--open:#35413c;--sans:Archivo,"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--wall:#262d2a;--ink:#eef2ee;--dim:#b4beb8;--line:#56625c;--paper:#f3f5f2;--open:#0a0d0c;--iron:#0b0e0d}}
+:root[data-theme=dark]{color-scheme:dark;--wall:#262d2a;--ink:#eef2ee;--dim:#b4beb8;--line:#56625c;--paper:#f3f5f2;--open:#0a0d0c;--iron:#0b0e0d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}button,textarea,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+header{height:68px;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,3vw,40px);background:var(--iron);color:var(--ironink)}#logo{display:flex;align-items:center;gap:10px;font-weight:760;font-stretch:112%;font-size:20px;letter-spacing:-.02em;text-decoration:none;min-height:44px}#logo svg{height:26px;color:var(--brass)}
+nav{display:flex;gap:4px}nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--irondim);white-space:nowrap}nav a:hover,nav a[aria-current]{color:#fff}nav a[aria-current]{box-shadow:inset 0 -3px var(--brass)}#lang{margin-left:auto;min-height:44px;padding:0 6px;color:var(--irondim)}#lang:hover{color:#fff}
+/* shared parts */
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-top:24px}.main{min-height:52px;padding:0 30px;border-radius:4px;background:var(--iron);color:#fff;font-weight:680;font-size:18px}.main:hover{background:#2b3531}@media(prefers-color-scheme:dark){.main{background:var(--brass);color:#171003}.main:hover{background:#f3c36a}}
+h1{font-size:48px;line-height:1.05;font-weight:760;font-stretch:108%;letter-spacing:-.03em;text-wrap:balance}
+@media(max-width:900px){header{height:auto;flex-wrap:wrap;gap:0 14px;padding-top:6px}nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;gap:18px}nav a{padding:0;flex:none;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

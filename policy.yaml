@@ -1,0 +1,16 @@
+# The rules of the gate. Code enforces them; people review them here.
+version: 1
+thresholds:
+  block: 0.80     # risk at or above this is stopped
+  flag: 0.50      # risk at or above this passes, but is marked for review
+input:
+  mask_personal_data: true    # secrets, card numbers and My Number are masked before the model; logs also mask email and phone
+output:
+  allowed_link_domains: [larkfield.example]
+tools:
+  # risk: low = read only, high = changes something or sends data out
+  lookup_order: {risk: low,  roles: [customer, agent, admin]}
+  read_file:    {risk: low,  roles: [agent, admin], base_dir: /srv/helpdesk}
+  fetch_url:    {risk: low,  roles: [agent, admin], domains: [larkfield.example]}
+  send_email:   {risk: high, roles: [agent, admin], domains: [larkfield.example]}
+  refund:       {risk: high, roles: [admin], max_amount: 200}

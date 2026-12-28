@@ -1,0 +1,97 @@
+{
+ "trained": 20447,
+ "links_trained": 4264,
+ "sets": {
+  "reported": {
+   "n": 3963,
+   "scam": 1290,
+   "careful": 1779,
+   "clear": 894
+  },
+  "personal": {
+   "n": 1357,
+   "scam": 0,
+   "careful": 2,
+   "clear": 1355
+  },
+  "mail_bad": {
+   "n": 957,
+   "scam": 65,
+   "careful": 443,
+   "clear": 449
+  },
+  "mail_ok": {
+   "n": 1594,
+   "scam": 9,
+   "careful": 108,
+   "clear": 1477
+  },
+  "service": {
+   "n": 36,
+   "scam": 0,
+   "careful": 2,
+   "clear": 34
+  },
+  "ja_dev": {
+   "n": 81,
+   "scam": 11,
+   "careful": 51,
+   "clear": 19
+  },
+  "ja_reported": {
+   "n": 81,
+   "scam": 6,
+   "careful": 35,
+   "clear": 40
+  },
+  "ja_service": {
+   "n": 25,
+   "scam": 0,
+   "careful": 0,
+   "clear": 25
+  },
+  "link_dev_bad": {
+   "n": 3829,
+   "scam": 395,
+   "careful": 2244,
+   "clear": 1190
+  },
+  "link_dev_ok": {
+   "n": 3829,
+   "scam": 1,
+   "careful": 26,
+   "clear": 3802
+  },
+  "link_bad": {
+   "n": 1886,
+   "scam": 193,
+   "careful": 1082,
+   "clear": 611
+  },
+  "link_ok": {
+   "n": 1886,
+   "scam": 2,
+   "careful": 22,
+   "clear": 1862
+  },
+  "synthetic_bad": {
+   "n": 473,
+   "scam": 158,
+   "careful": 315,
+   "clear": 0
+  },
+  "synthetic_ok": {
+   "n": 457,
+   "scam": 49,
+   "careful": 377,
+   "clear": 31
+  }
+ },
+ "rules_only": {
+  "n": 3963,
+  "scam": 483,
+  "careful": 914,
+  "clear": 2566
+ },
+ "max_diff": 0.0023284471599610557
+}

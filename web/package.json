@@ -1,0 +1,1 @@
+{"name":"portcullis-web","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@fontsource-variable/archivo":"^5.3.1","@fontsource/ibm-plex-mono":"^5.3.2","esbuild":"^0.28.2","jsqr":"^1.4.0","three":"^0.170.0"},"devDependencies":{"qrcode":"^1.5.4"}}

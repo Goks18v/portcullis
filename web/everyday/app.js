@@ -1,0 +1,44 @@
+import { check, checkLink } from './engine.js'; import { hide, restore } from './hide.js'; import { UI, SIGNS } from './strings.js'; import { how } from './how.js';
+import model from './model.json'; import links from './links.json'; import metrics from './metrics.json'; import jsQR from 'jsqr';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const keep = { get: k => { try { return localStorage.getItem('portcullis.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('portcullis.' + k, v); } catch { /* private window: works without memory */ } } };
+let lang = keep.get('lang') ?? (navigator.language?.startsWith('ja') ? 'ja' : 'en'), t = UI[lang], result = null, own = keep.get('own') ?? '', hidden = { items: [], text: '' }, shown = new Set(); if (!t) t = UI[lang = 'en'];
+
+// The gate, drawn once to fit the arch. Bars are spaced so the message stays readable behind them.
+function drawGate() { const g = $('#gate'), w = g.clientWidth, h = g.clientHeight; if (!w || !h) return; const n = Math.max(4, Math.round(w / 84)), s = w / n, tip = 26; let d = '', bars = '', studs = '';
+  for (let i = 0; i < n; i++) { const x = (i + .5) * s; bars += `<path d="M${x - 5} -20V${h - tip}l5 ${tip - 3}l5 ${3 - tip}V-20z" fill="url(#ir)"/>`; for (let y = h - 58; y > -10; y -= 96) studs += `<circle cx="${x}" cy="${y}" r="5.500" fill="#7d8a84"/><circle cx="${x - 1.2}" cy="${y - 1.4}" r="2" fill="#d5ddd8"/>`; }
+  for (let y = h - 58; y > -10; y -= 96) d += `<rect x="0" y="${y - 5}" width="${w}" height="10" fill="url(#ih)"/>`;
+  g.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><defs><linearGradient id="ir"><stop stop-color="#59655f"/><stop offset=".35" stop-color="#39433f"/><stop offset="1" stop-color="#161b19"/></linearGradient><linearGradient id="ih" x2="0" y2="1"><stop stop-color="#59655f"/><stop offset=".4" stop-color="#333c38"/><stop offset="1" stop-color="#161b19"/></linearGradient></defs>${d}${bars}${studs}</svg>`; }
+const gateSize = new ResizeObserver(drawGate); gateSize.observe($('#arch'));
+
+const level = l => { document.body.dataset.level = 'idle'; void $('#gate').offsetWidth; document.body.dataset.level = l; };
+const list = a => `<ol>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+function idle(msg) { result = null; level('idle'); const [h, p] = msg ?? [t.title, t.lede]; $('#field').innerHTML = `<h1>${esc(h)}</h1><p class="lead">${esc(p)}</p><p class="fineprint">${esc(t.priv)}</p><h2>${esc(t.tryit)}</h2><div class="ex">${t.ex.map((e, i) => `<button type="button" data-ex="${i}">${esc(e[0])}</button>`).join('')}</div>`; }
+const goes = l => { const i = l.host.lastIndexOf(l.domain); return `<p class="goes"><i>${esc(l.host.slice(0, i))}</i>${esc(l.domain)}</p>`; };
+function show(r) { const k = lang === 'ja' ? 2 : 0, real = r.links.find(l => l.official), safe = r.level === 'clear'; let [h, p] = safe ? (r.only ? (r.links.every(l => l.official) ? [t.official[0], t.official[1].replace('{x}', real.brand)] : t.linkclear) : t.clear_) : t[r.level];
+  const signs = r.signs.filter(s => SIGNS[s.id] && !(s.id === 'click' && r.signs.length > 3)).sort((a, b) => /model$/.test(a.id) - /model$/.test(b.id)).slice(0, 6), bad = [...r.links].sort((a, b) => b.score - a.score)[0];
+  $('#field').innerHTML = `<h1>${esc(h)}</h1><p class="lead">${esc(p)}</p>${r.short && safe ? `<p class="fineprint">${esc(t.short)}</p>` : ''}${bad?.domain && !(safe && bad.official) ? `<h2>${esc(t.goes)}</h2>${goes(bad)}` : ''}
+  ${signs.length && !(safe && signs.every(s => s.s < .3)) ? `<h2>${esc(r.level === 'scam' ? t.why : t.whyc)}</h2>${signs.map(s => `<div class="sign"><h3>${esc(SIGNS[s.id][k])}</h3>${s.x && s.id !== 'model' && !s.id.startsWith('l-') ? `<q>${esc(s.x)}</q>` : ''}<p>${esc(SIGNS[s.id][k + 1])}</p></div>`).join('')}` : ''}${safe ? '' : `<h2>${esc(t.do_)}</h2>${list(t.dos[r.level])}`}`; }
+function run() { const v = $('#msg').value; if (!v.trim()) return idle(t.empty); document.body.classList.remove('peek'); result = check(v, model, links); level(result.level); show(result); if (matchMedia('(max-width:900px)').matches) $('#field').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+$('#wall').onsubmit = e => { e.preventDefault(); run(); }; $('#msg').onpaste = () => setTimeout(run); $('#msg').oninput = e => { if (e.inputType !== 'insertFromPaste' && result) idle(); };
+$('#msg').onpointerdown = () => document.body.classList.add('peek'); $('#msg').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } }; $('#clear').onclick = () => { $('#msg').value = ''; idle(); $('#msg').focus(); };
+$('#field').onclick = e => { const b = e.target.closest('[data-ex]'); if (b) { $('#msg').value = t.ex[b.dataset.ex][1]; run(); } };
+// QR codes: read the picture here, then check the link inside without opening it.
+async function qr(file) { if (!file) return; try { const im = await createImageBitmap(file); let code = null; for (const max of [900, 1800, 450]) { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k | 0; c.height = im.height * k | 0; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); code = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (code?.data) break; }
+    if (!code?.data) return idle(t.noqr); $('#msg').value = code.data; run(); } catch { idle(t.noqr); } }
+$('#qr').onchange = e => { qr(e.target.files[0]); e.target.value = ''; }; $('#qrl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#qr').click(); } };
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); if (f.type.startsWith('image/')) { location.hash = '#check'; qr(f); } } }); addEventListener('paste', e => { const f = [...e.clipboardData?.files ?? []].find(f => f.type.startsWith('image/')); if (f && view === 'check') { e.preventDefault(); qr(f); } });
+
+// ---------- hide
+const words = () => own.split(/[,、，\n]/);
+function hideNow() { hidden = hide($('#raw').value, words(), shown); $('#safe').innerHTML = hidden.parts.map(p => p.label ? `<button type="button" data-key="${esc(p.key)}" class="${p.show ? 'show' : ''}">${esc(p.t)}</button>` : esc(p.t)).join(''); const n = hidden.items.filter(i => !shown.has(i.key)).length; $('#hn').textContent = n ? t.n(n) : t.n0; $('#copy').disabled = !$('#raw').value; back(); }
+function back() { const r = restore($('#ans').value, hidden.items); $('#full').textContent = r.text; $('#rn').textContent = $('#ans').value ? t.rn(r.n) : ''; }
+$('#raw').oninput = () => { hideNow(); }; $('#ans').oninput = back; $('#own').value = own; $('#own').oninput = e => { own = e.target.value; keep.set('own', own); hideNow(); };
+$('#safe').onclick = e => { const b = e.target.closest('[data-key]'); if (b) { const k = b.dataset.key; shown.has(k) ? shown.delete(k) : shown.add(k); hideNow(); [...$('#safe').querySelectorAll('button')].find(x => x.dataset.key === k)?.focus(); } };
+async function copy(btn, text, from, label) { try { await navigator.clipboard.writeText(text); btn.textContent = t.copied; } catch { getSelection().selectAllChildren(from); btn.textContent = t.nocopy; } setTimeout(() => btn.textContent = t[label], 2600); }
+$('#copy').onclick = e => copy(e.target, hidden.text, $('#safe'), 'copy'); $('#copy2').onclick = e => copy(e.target, $('#full').textContent, $('#full'), 'copyreal'); $('#sample').onclick = () => { $('#raw').value = t.sampletext; shown.clear(); hideNow(); };
+
+// ---------- pages and language
+let view = 'check'; function route() { const v = location.hash.slice(1); view = ['hide', 'how'].includes(v) ? v : 'check'; for (const k of ['check', 'hide', 'how']) $('#v-' + k).hidden = k !== view; $$('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); }
+function speak() { document.documentElement.lang = lang; t = UI[lang]; $$('[data-t]').forEach(e => e.textContent = t[e.dataset.t]); $$('[data-p]').forEach(e => { e.placeholder = t[e.dataset.p]; if (!e.labels?.length) e.setAttribute('aria-label', t[e.dataset.p]); }); $('#msg').placeholder = t.ph; $('#msg').setAttribute('aria-label', t.ph); $('#lang').textContent = t.other; $('#v-how').innerHTML = how(lang, metrics); $$('[data-w]').forEach(e => e.style.flex = `0 0 ${e.dataset.w}%`); result ? show(result) : idle(); hideNow(); }
+$('#lang').onclick = () => { lang = lang === 'en' ? 'ja' : 'en'; keep.set('lang', lang); speak(); }; addEventListener('hashchange', route); speak(); route();

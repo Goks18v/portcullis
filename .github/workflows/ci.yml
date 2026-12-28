@@ -1,0 +1,21 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with: {python-version: "3.13"}
+      - run: pip install uv
+      - run: uv sync --locked
+      - run: uv run pytest -q -n auto
+      - run: node --test tests/everyday.test.mjs
+      - run: uv run portcullis selftest
+      - run: uv run portcullis scan .          # the scanner checks itself
+      - name: The built pages match their source
+        run: cd web && npm ci && npm run build && git diff --exit-code -- dist ../Portcullis.html

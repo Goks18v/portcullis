@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portcullis</title>
+<meta name="claude:search" content="Portcullis is a scam checker and privacy tool. Paste a text message, email, link or QR code picture and it says whether it looks like a scam and why. A second tool hides names, card numbers and addresses before you paste text into an AI, then restores them. English and Japanese. Everything runs on the device. An iron gate drops over the message when it looks like a scam.">
+<meta name="description" content="Check a message for scams, and hide private details before you ask an AI"><link rel="icon" href="data:,"><!--css--><link rel="stylesheet" href="/static/everyday.css"><!--/css--></head>
+<body data-level="idle">
+<header><a id="logo" href="#check"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 25V11a10 9 0 0 1 20 0v14M7 5v17l1.2 2.500L9.400 22V4M14.600 4v18l1.200 2.500L17 22V5M3 11h18M3 17h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Portcullis</a>
+<nav aria-label="Main"><a href="#check" data-t="check"></a><a href="#hide" data-t="hide"></a><a href="#how" data-t="how"></a></nav><button id="lang" type="button"></button></header>
+<main>
+<section id="v-check" class="split">
+  <form id="wall"><div id="arch"><textarea id="msg" maxlength="20000" spellcheck="false" autocomplete="off"></textarea><div id="gate" aria-hidden="true"></div></div>
+    <div class="acts"><button class="main" id="go" data-t="go"></button><button type="button" class="text" id="clear" data-t="clear"></button><label class="text" for="qr" tabindex="0" id="qrl" data-t="qr"></label><input type="file" id="qr" accept="image/*" hidden></div></form>
+  <div id="field" aria-live="polite"></div>
+</section>
+<section id="v-hide" hidden><div class="intro"><h1 data-t="htitle"></h1><p data-t="hlede"></p></div>
+  <div class="pair"><div class="box"><textarea id="raw" maxlength="40000" spellcheck="false" data-p="hph"></textarea><div class="acts"><button type="button" class="text" id="sample" data-t="sample"></button></div></div>
+    <div class="box dark"><div class="top"><b id="hn"></b><button type="button" class="main" id="copy" data-t="copy"></button></div><div id="safe" tabindex="0"></div><p class="fine" data-t="tap"></p></div></div>
+  <div class="own"><label for="own" data-t="own"></label><input id="own" autocomplete="off" data-p="ownph"><p class="fine" data-t="ownnote"></p></div>
+  <div class="pair"><div class="box"><label for="ans" data-t="back"></label><textarea id="ans" maxlength="40000" spellcheck="false" data-p="backph"></textarea></div>
+    <div class="box dark"><div class="top"><b data-t="real"></b><span id="rn"></span><button type="button" class="line" id="copy2" data-t="copyreal"></button></div><div id="full" tabindex="0"></div></div></div>
+</section>
+<section id="v-how" hidden></section>
+</main><!--js--><script type="module" src="/static/everyday.js"></script><!--/js--></body></html>

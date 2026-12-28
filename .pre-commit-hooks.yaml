@@ -1,0 +1,7 @@
+- id: portcullis
+  name: Portcullis
+  description: Find paths from untrusted data to dangerous calls in Python AI code
+  entry: portcullis scan .
+  language: python
+  pass_filenames: false
+  always_run: true

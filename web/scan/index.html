@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portcullis Scan</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/scan.css"></head>
+<body>
+<header><a id="logo" href="#scan"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 25V11a10 9 0 0 1 20 0v14M7 5v17l1.200 2.500L9.400 22V4M14.600 4v18l1.200 2.500L17 22V5M3 11h18M3 17h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Portcullis</a>
+<nav aria-label="Main"><a href="#scan">Scan</a><a href="#selftest">Self-test</a><a href="#ci">Command line and CI</a><a href="/gateway#/gate">Gateway</a><a href="/gateway#/learn/09-scanner">Docs</a></nav><div id="level" role="group" aria-label="How much detail"><button data-l="simple">Simple</button><button data-l="expert">Expert</button></div><a id="every" href="/everyday">Everyday tools</a></header>
+<main id="v-scan">
+  <aside><div id="open"><form id="gh"><label for="repo">Paste a folder path or git address</label><div><input id="repo" placeholder="/my/project or owner/project" autocomplete="off" spellcheck="false" maxlength="1000"><button>Scan</button></div></form>
+    <div class="acts"><button id="folder" type="button">Open a folder</button><button id="paste" type="button">Paste code</button><button id="demo" type="button">Sample app</button></div><input type="file" id="dir" webkitdirectory multiple hidden></div>
+    <div id="sum" role="status"></div><div id="list" role="listbox" aria-label="Findings" tabindex="0"></div></aside>
+  <section id="view"></section>
+</main>
+<main id="v-selftest" class="page" hidden></main><main id="v-ci" class="page" hidden></main>
+<div id="drop" hidden>Drop the project folder to scan it</div>
+<script type="module" src="/static/scan.js"></script></body></html>

@@ -1,0 +1,30 @@
+name: Portcullis
+description: Fail a pull request when untrusted data can reach a dangerous call in Python AI code
+inputs:
+  path: {description: Folder to scan, default: "."}
+  fail-on: {description: "critical, high, medium, low or never", default: high}
+  baseline: {description: Baseline file made with --write-baseline, default: ""}
+  since: {description: "Report only what was added since this branch, such as origin/main (needs the full history)", default: ""}
+  upload: {description: Show the findings in GitHub code scanning (needs security-events write), default: "true"}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+      with: {python-version: "3.13"}
+    - id: scan
+      shell: bash
+      # Inputs arrive as environment variables, so their text can never become part of this script.
+      env: {SCAN_PATH: "${{ inputs.path }}", FAIL_ON: "${{ inputs.fail-on }}", BASELINE: "${{ inputs.baseline }}", SINCE: "${{ inputs.since }}", PYTHONPATH: "${{ github.action_path }}", PYTHONSAFEPATH: "1"}
+      run: |
+        args=(); [ -z "$BASELINE" ] || args+=(--baseline "$BASELINE")
+        [ -z "$SINCE" ] || args+=("--since=$SINCE")
+        python -m portcullis.cli scan "$SCAN_PATH" "${args[@]}" --fail-on never -f sarif -o "$RUNNER_TEMP/portcullis.sarif"
+        python -m portcullis.cli scan "$SCAN_PATH" "${args[@]}" --fail-on never -f md >> "$GITHUB_STEP_SUMMARY"
+        code=0; python -m portcullis.cli scan "$SCAN_PATH" "${args[@]}" --fail-on "$FAIL_ON" || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+    - if: inputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4
+      with: {sarif_file: "${{ runner.temp }}/portcullis.sarif", category: portcullis}
+    - shell: bash
+      env: {CODE: "${{ steps.scan.outputs.code }}"}
+      run: exit "$CODE"
